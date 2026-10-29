@@ -12,7 +12,7 @@ import GoogleAnalytics from '@/components/GoogleAnalytics'
 import ClientErrorReporter from '@/components/ClientErrorReporter'
 import './globals.css'
 
-const PremiumChat = dynamic(() => import('@/components/PremiumChat'), { ssr: false })
+const DeferredPremiumChat = dynamic(() => import('@/components/DeferredPremiumChat'), { ssr: false })
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
@@ -27,7 +27,10 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'Da Money Fam | Luxury Hip-Hop Collective',
+  title: {
+    default: 'Da Money Fam | Luxury Hip-Hop Collective',
+    template: '%s | Da Money Fam',
+  },
   description:
     'Award-winning luxury hip-hop collective — music, merch, Fan Club, and Ad Studio for culture-forward creators.',
   keywords: ['hip-hop', 'music', 'collective', 'luxury', 'DMF', 'Ad Studio', 'Fan Club'],
@@ -66,7 +69,7 @@ export default function RootLayout({
             <CosmeticGiftReveal />
             {children}
             <Suspense fallback={null}>
-              <PremiumChat />
+              <DeferredPremiumChat />
             </Suspense>
           </AuthProvider>
           <FallingObjects />

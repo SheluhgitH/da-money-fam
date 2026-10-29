@@ -145,6 +145,7 @@ const MarkdownText = ({ text, onPreview }: { text: string; onPreview: (code: str
 
 export default function PremiumChat() {
   const pathname = usePathname()
+  const hideFab = pathname.startsWith('/store/success') || pathname.startsWith('/services/success')
   const searchParams = useSearchParams()
   const [isOpen, setIsOpen] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
@@ -1168,6 +1169,7 @@ export default function PremiumChat() {
     if (holding.current || holdTimer.current) finishPointer(true)
   }
 
+  if (hideFab) return null
   if (!fabVisible && !isOpen && !voicePhase && !askBarOpen) return null
 
   return (
@@ -1175,6 +1177,7 @@ export default function PremiumChat() {
       <motion.button
         id="chat-trigger"
         type="button"
+        aria-label="Open chat"
         onPointerDown={onFabPointerDown}
         onPointerUp={onFabPointerUp}
         onPointerCancel={onFabPointerCancel}

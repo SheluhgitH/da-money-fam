@@ -1,12 +1,16 @@
 'use client'
 
-import { motion, useMotionValue, useSpring, useScroll, useTransform } from 'framer-motion'
+import { motion, useInView, useMotionValue, useSpring, useScroll, useTransform } from 'framer-motion'
+import Image from 'next/image'
 import { navigateHomepageSection } from '@/lib/homepage-tabs'
+import { shopLink } from '@/lib/links.mjs'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import BackgroundVideo from './BackgroundVideo'
 import MagneticButton from './MagneticButton'
 import { asHeroSettings, type HomepageHeroSettings } from '@/lib/site-settings'
 import { useSiteSettings } from '@/contexts/SiteSettingsProvider'
+import { useIsMobileViewport, usePrefersReducedMotion } from '@/hooks/useMotionPolicy'
+import { infiniteTransition } from '@/lib/motion'
 
 interface TakeoverConfig {
   artistName: string
@@ -24,11 +28,19 @@ const activeTakeover: TakeoverConfig = {
 
 const HEADLINE = 'DA MONEY FAM'
 
+const HERO_POSTER = '/images/hero/jackpot-notebook-poster.jpg'
+const HERO_VIDEO = '/videos/jackpot-notebook-2.mp4'
+const HERO_VIDEO_MOBILE = '/videos/jackpot-notebook-2-mobile.mp4'
+
 export default function HeroSection() {
   const [hero, setHero] = useState<HomepageHeroSettings>(asHeroSettings(null))
   const { showAnimations } = useSiteSettings()
+  const reducedMotion = usePrefersReducedMotion()
   const isTakeover = activeTakeover.active
   const sectionRef = useRef<HTMLElement>(null)
+  const isMobile = useIsMobileViewport()
+  const heroInView = useInView(sectionRef, { amount: 0.2 })
+  const motionActive = showAnimations && !reducedMotion && heroInView && !isMobile
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
   const springX = useSpring(mouseX, { stiffness: 60, damping: 18 })
@@ -70,8 +82,18 @@ export default function HeroSection() {
     >
       <div className="absolute inset-0 z-0">
         <div className="ken-burns absolute inset-0">
+          <Image
+            src={HERO_POSTER}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
           <BackgroundVideo
-            src={isTakeover ? activeTakeover.videoSrc : '/videos/jackpot-notebook-2.mp4'}
+            src={isTakeover ? activeTakeover.videoSrc : HERO_VIDEO}
+            mobileSrc={isTakeover ? undefined : HERO_VIDEO_MOBILE}
+            poster={HERO_POSTER}
           />
         </div>
         <div
@@ -131,7 +153,10 @@ export default function HeroSection() {
           </motion.h1>
         ) : (
           <h1 className="font-serif text-3xl sm:text-4xl md:text-6xl lg:text-8xl font-bold mb-4 sm:mb-6 holographic-text">
-            {(hero.headline || HEADLINE).split('').map((char, i) => (
+            {isMobile || reducedMotion ? (
+              hero.headline || HEADLINE
+            ) : (
+              (hero.headline || HEADLINE).split('').map((char, i) => (
               <motion.span
                 key={`${char}-${i}`}
                 initial={{ opacity: 0, y: 28 }}
@@ -141,7 +166,8 @@ export default function HeroSection() {
               >
                 {char === ' ' ? '\u00A0' : char}
               </motion.span>
-            ))}
+            ))
+            )}
           </h1>
         )}
 
@@ -153,6 +179,9 @@ export default function HeroSection() {
         >
           {isTakeover ? activeTakeover.tagline : hero.tagline}
         </motion.p>
+        <p className="text-gray-200 text-sm md:text-base max-w-2xl mx-auto mb-8 px-2">
+          TODO(owner): final copy. New music, the merch drop, Fan Club from $9/mo, and the AI ad studio.
+        </p>
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -171,13 +200,14 @@ export default function HeroSection() {
           </MagneticButton>
 
           <MagneticButton>
-            <button
-              type="button"
-              onClick={() => navigateHomepageSection('store')}
-              className="w-full sm:w-auto px-8 py-4 glass text-white font-bold uppercase tracking-widest text-sm hover:bg-white/10 transition-colors duration-300 border border-gold/50"
+            <a
+              href={shopLink('hero_shop_drop')}
+              target="_blank"
+              rel="noopener"
+              className="block w-full sm:w-auto px-8 py-4 glass text-white font-bold uppercase tracking-widest text-sm hover:bg-white/10 transition-colors duration-300 border border-gold/50 text-center"
             >
               Shop drop
-            </button>
+            </a>
           </MagneticButton>
 
           <MagneticButton>
@@ -201,8 +231,8 @@ export default function HeroSection() {
         style={{ bottom: 'max(2rem, calc(var(--dmf-safe-bottom) + 1rem))' }}
       >
         <motion.span
-          animate={showAnimations ? { y: [0, 4, 0] } : undefined}
-          transition={{ duration: 2, repeat: Infinity }}
+          animate={motionActive ? { y: [0, 4, 0] } : undefined}
+          transition={infiniteTransition(motionActive, { duration: 2 })}
           className="inline-flex items-center gap-2"
         >
           Explore
@@ -212,7 +242,7 @@ export default function HeroSection() {
         </motion.span>
       </motion.button>
 
-      <ParticleConstellation mouseX={mouseX} mouseY={mouseY} />
+      <ParticleConstellation mouseX={mouseX} mouseY={mouseY} active={motionActive} />
     </section>
   )
 }
@@ -249,7 +279,7 @@ function ParticleDot({
         y,
       }}
       animate={{ opacity: [0.2, 0.9, 0.2], scale: [0.8, 1.2, 0.8] }}
-      transition={{ duration: 3.2, repeat: Infinity, delay }}
+      transition={infiniteTransition(true, { duration: 3.2, delay })}
     />
   )
 }
@@ -257,15 +287,19 @@ function ParticleDot({
 function ParticleConstellation({
   mouseX,
   mouseY,
+  active,
 }: {
   mouseX: ReturnType<typeof useMotionValue<number>>
   mouseY: ReturnType<typeof useMotionValue<number>>
+  active: boolean
 }) {
   const { showAnimations } = useSiteSettings()
+  const isMobile = useIsMobileViewport()
   const [mounted, setMounted] = useState(false)
+  const count = isMobile ? 8 : 18
   const particles = useMemo(
     () =>
-      Array.from({ length: 18 }, (_, i) => ({
+      Array.from({ length: count }, (_, i) => ({
         id: i,
         top: (i * 37) % 100,
         left: (i * 53) % 100,
@@ -273,11 +307,11 @@ function ParticleConstellation({
         delay: (i % 6) * 0.35,
         offset: 8 + i,
       })),
-    []
+    [count]
   )
 
   useEffect(() => setMounted(true), [])
-  if (!mounted || !showAnimations) return null
+  if (!mounted || !showAnimations || !active) return null
 
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden z-[5]">

@@ -378,6 +378,20 @@ section[id],
   will-change: transform;
 }
 
+@media (max-width: 768px) {
+  .ken-burns {
+    animation: none;
+    will-change: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ken-burns,
+  .hero-fog {
+    animation: none;
+  }
+}
+
 .hero-fog {
   position: absolute;
   inset: -10%;

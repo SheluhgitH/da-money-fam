@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client'
 import { getAuthCallbackUrl } from '@/lib/site-url'
+import { resumeAuthIntent } from '@/lib/post-auth-intent'
 
 export default function SignupForm() {
   const [email, setEmail] = useState('')
@@ -51,8 +52,11 @@ export default function SignupForm() {
     }
 
     if (data.session) {
-      router.push(redirect)
-      router.refresh()
+      const resumed = await resumeAuthIntent(searchParams)
+      if (!resumed) {
+        router.push(redirect)
+        router.refresh()
+      }
     } else {
       setMessage('Check your email to confirm your account, then sign in.')
     }
@@ -120,6 +124,10 @@ export default function SignupForm() {
           >
             {loading ? 'Creating account...' : 'Sign Up'}
           </button>
+          <p className="text-gray-400 text-[11px]">
+            By continuing you agree to the <Link href="/terms" className="underline">Terms</Link> and{' '}
+            <Link href="/privacy" className="underline">Privacy Policy</Link>.
+          </p>
         </form>
 
         <div className="my-6 flex items-center gap-4">

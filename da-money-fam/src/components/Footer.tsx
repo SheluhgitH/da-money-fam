@@ -7,6 +7,8 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { CONFIG } from '../config'
+import { shopLink } from '@/lib/links.mjs'
+import { SOCIALS } from '@/lib/socials'
 import { navigateHomepageSection } from '@/lib/homepage-tabs'
 import { openAssistant } from '@/lib/assistant-visibility'
 
@@ -27,7 +29,7 @@ const socialLinks = [
         <path fill="url(#gold-icon-grad)" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
       </svg>
     ),
-    href: 'https://twitter.com/damoneyfam'
+    href: SOCIALS.x
   },
   {
     name: 'YouTube',
@@ -51,10 +53,10 @@ const socialLinks = [
     name: 'Spotify',
     icon: (
       <svg className="w-5 h-5" viewBox="0 0 24 24">
-        <path fill="url(#gold-icon-grad)" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.1 16.15c-.15.25-.45.3-.7.15-2.2-1.3-5-1.6-8.2-.9-.3.05-.55-.15-.6-.4s.15-.55.4-.6c3.5-.8 6.7-.4 9.1 1 .25.15.35.45.2.75zm1.3-3.05c-.2.3-.6.4-.9.2-2.5-1.5-6.3-2-8.6-1.3-.35.1-.7-.1-.8-.45s.1-.7.45-.8c2.8-.85 7-.3 9.8 1.45.3.15.4.55.25.9zM18.5 9.5c-3-1.8-8-1.95-10.9-1.1-.45.15-.9-.1-.1.05-.55s.1-.9.55-1.05c3.35-1 8.85-.8 12.35 1.3.4.25.55.75.3 1.15-.25.45-.8.6-1.2.35z" />
+        <path fill="url(#gold-icon-grad)" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" />
       </svg>
     ),
-    href: 'https://open.spotify.com/artist/3OHv8ZYsVb8'
+    href: SOCIALS.spotify // TODO(owner): replace with correct URL
   },
   {
     name: 'Apple Music',
@@ -63,7 +65,7 @@ const socialLinks = [
         <path fill="url(#gold-icon-grad)" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.36 12.33c0 2.02-1.64 3.66-3.66 3.66s-3.66-1.64-3.66-3.66 1.64-3.66 3.66-3.66c.26 0 .52.03.77.08V7.54l4.24-1.13v5.82c-.44-.33-.98-.54-1.57-.54-.11 0-.21.01-.32.02-.02 0-.04.01-.06.01-.15.02-.3.05-.44.09l-.44.13-.52.19z" />
       </svg>
     ),
-    href: 'https://music.apple.com/artist/damoneyfam'
+    href: SOCIALS.appleMusic // TODO(owner): replace with correct URL
   },
   {
     name: 'SoundCloud',
@@ -72,7 +74,7 @@ const socialLinks = [
         <path fill="url(#gold-icon-grad)" d="M10.5 16h6.75c1.24 0 2.25-1.01 2.25-2.25s-1.01-2.25-2.25-2.25c-.13 0-.26.01-.38.04C16.34 9.61 14.54 8 12.38 8c-1.54 0-2.88.82-3.63 2.05-.28-.16-.6-.25-.94-.25-1.04 0-1.88.84-1.88 1.88 0 .28.06.54.17.78-.96.22-1.67 1.08-1.67 2.11C4.43 15.65 5.28 16.5 6.33 16.5c.08 0 .15-.01.22-.02.43 0 .78.35.78.78s-.35.78-.78.78h.75zM11 15V9h.75v6H11zm-1.5 0V10.5h.75V15H9.5zm-1.5 0V11h.75v4H8zm-1.5 0V12h.75v3h-.75zm-1.5 0V13h.75v2h-.75z" />
       </svg>
     ),
-    href: 'https://m.soundcloud.com/yvng-lotto/emastered_lotto-devil-inside'
+    href: SOCIALS.soundcloud // TODO(owner): replace with correct URL
   },
 ]
 
@@ -149,8 +151,10 @@ export default function Footer() {
               Setting trends in music, fashion, and culture. Luxury hip-hop collective redefining the industry.
             </p>
             <div className="flex flex-wrap gap-3 mb-6">
-              <Link href="/#store" className="text-xs uppercase tracking-wider text-gold hover:underline">Store</Link>
-              <Link href="/account" className="text-xs uppercase tracking-wider text-gold hover:underline">Membership</Link>
+              <Link href="/#store" className="text-xs uppercase tracking-wider text-gold hover:underline">Music</Link>
+              <a href={shopLink('footer_shop')} target="_blank" rel="noopener" className="text-xs uppercase tracking-wider text-gold hover:underline">Shop</a>
+              <a href={shopLink('footer_merch')} target="_blank" rel="noopener" className="text-xs uppercase tracking-wider text-gold hover:underline">Merch</a>
+              <Link href="/fan-club" className="text-xs uppercase tracking-wider text-gold hover:underline">Membership</Link>
               <Link href="/#contact" className="text-xs uppercase tracking-wider text-gold hover:underline">Contact</Link>
             </div>
             <div className="flex gap-4">
@@ -177,6 +181,7 @@ export default function Footer() {
                     boxShadow: "0 0 15px rgba(212, 175, 55, 0.4)"
                   }}
                   whileTap={{ scale: 0.9 }}
+                  aria-label={link.name}
                   className="w-12 h-12 glass rounded-full flex items-center justify-center text-gold hover:border-gold transition-all duration-300"
                   style={{ fill: "url(#gold-icon-grad)" }}
                 >
@@ -195,13 +200,12 @@ export default function Footer() {
             <ul className="space-y-3">
               {[
                 { label: 'Home', section: 'home' },
-                { label: 'Store', section: 'store' },
+                { label: 'Music', section: 'store' },
                 { label: 'Listen', section: 'music' },
                 { label: 'Artists', section: 'artists' },
                 { label: 'Streams', section: 'streams' },
                 { label: 'Services', section: 'services' },
-                { label: 'Merch', section: 'merch' },
-                { label: 'Events', section: 'events' },
+                { label: 'Community', section: 'community' },
                 { label: 'Contact', section: 'contact' },
               ].map((link) => (
                 <li key={link.section}>
@@ -234,7 +238,7 @@ export default function Footer() {
               Unlock extended previews, early drops, and fam-only perks.
             </p>
             <Link
-              href="/account"
+              href="/fan-club"
               className="inline-block px-5 py-2.5 bg-gold text-black text-[10px] font-bold uppercase tracking-wider rounded-full hover:bg-white transition-colors"
             >
               Join Fan Club
@@ -249,13 +253,16 @@ export default function Footer() {
               Subscribe for drop alerts, stream links, and a free DMF wallpaper pack
             </p>
             <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                <label htmlFor="footer-email" className="sr-only">Email</label>
                 <input
+                  id="footer-email"
                   name="email"
                   type="email"
+                  autoComplete="email"
                   placeholder="Enter your email"
                   required
-                  className="flex-1 px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-gold/50 transition-colors"
+                  className="min-w-0 flex-1 px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-gold/50 transition-colors"
                 />
                 <motion.button
                   type="submit"
@@ -281,18 +288,9 @@ export default function Footer() {
             © 2026 Da Money Fam. All rights reserved.
           </p>
           <div className="flex gap-6 text-sm text-gray-500">
-            <a
-              href={`mailto:${CONFIG.CONTACT_EMAIL}?subject=${encodeURIComponent('Privacy Policy Inquiry')}`}
-              className="hover:text-gold transition-colors"
-            >
-              Privacy Policy
-            </a>
-            <a
-              href={`mailto:${CONFIG.CONTACT_EMAIL}?subject=${encodeURIComponent('Terms of Service Inquiry')}`}
-              className="hover:text-gold transition-colors"
-            >
-              Terms of Service
-            </a>
+            <Link href="/privacy" className="hover:text-gold transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-gold transition-colors">Terms of Service</Link>
+            <Link href="/refunds" className="hover:text-gold transition-colors">Refund Policy</Link>
             <button
               type="button"
               onClick={() => navigateHomepageSection('contact')}

@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
 import dynamic from 'next/dynamic'
+import Image from 'next/image'
 import Link from 'next/link'
+import { useIdleReady, useIsMobileViewport, usePrefersReducedMotion } from '@/hooks/useMotionPolicy'
 import type { PublicSong } from '@/types/store'
 import PreviewPlayer from './PreviewPlayer'
 import SongComments from './SongComments'
@@ -313,6 +315,14 @@ function SongCard({
   const [isHovered, setIsHovered] = useState(false)
   const isPurchasing = purchasingId === song.id
   const { addItem } = useMiniCart()
+  const coverRef = useRef<HTMLDivElement>(null)
+  const inView = useInView(coverRef, { amount: 0.2 })
+  const isMobile = useIsMobileViewport()
+  const reducedMotion = usePrefersReducedMotion()
+  const idleReady = useIdleReady({ timeoutMs: 2000 })
+  const show3d =
+    song.is_promoted && isHovered && inView && idleReady && !isMobile && !reducedMotion
+  const coverRemote = song.album_cover_path.startsWith('http')
 
   return (
     <motion.div
@@ -364,17 +374,31 @@ function SongCard({
         </div>
       )}
 
-      <div className={`relative ${isFeatured ? 'h-44 sm:h-56 md:h-72 lg:h-96' : 'h-44 sm:h-48 md:h-56'}`}>
-        {song.is_promoted && isHovered && (
-          <PromotedAlbumAnimation coverUrl={song.album_cover_path} />
+      <div
+        ref={coverRef}
+        className={`relative ${isFeatured ? 'h-44 sm:h-56 md:h-72 lg:h-96' : 'h-44 sm:h-48 md:h-56'}`}
+      >
+        {show3d && <PromotedAlbumAnimation coverUrl={song.album_cover_path} />}
+        {coverRemote ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={song.album_cover_path}
+            alt={`${song.title} cover`}
+            className={`w-full h-full object-cover transition-transform duration-700 ${
+              isHovered ? 'scale-110' : 'scale-100'
+            } ${song.is_promoted ? 'opacity-90' : 'opacity-80'}`}
+          />
+        ) : (
+          <Image
+            src={song.album_cover_path}
+            alt={`${song.title} cover`}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className={`object-cover transition-transform duration-700 ${
+              isHovered ? 'scale-110' : 'scale-100'
+            } ${song.is_promoted ? 'opacity-90' : 'opacity-80'}`}
+          />
         )}
-        <img
-          src={song.album_cover_path}
-          alt={`${song.title} cover`}
-          className={`w-full h-full object-cover transition-transform duration-700 ${
-            isHovered ? 'scale-110' : 'scale-100'
-          } ${song.is_promoted ? 'opacity-90' : 'opacity-80'}`}
-        />
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
 
         {song.preview_available && (

@@ -80,14 +80,32 @@ export default function CoinWallet() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-matte-black flex flex-col items-center justify-center p-4">
-        <p className="text-gray-400 mb-6">Sign in to manage your DMF Coinz.</p>
-        <Link
-          href="/login?redirect=/coin-wallet"
-          className="bg-gold text-black font-bold py-3 px-8 rounded-full uppercase tracking-wider hover:bg-white transition-colors"
-        >
-          Sign In
-        </Link>
+      <div className="min-h-screen bg-matte-black py-24 px-4">
+        <div className="max-w-xl mx-auto">
+          <h1 className="font-serif text-4xl text-white mb-2">DMF Coinz</h1>
+          <p className="text-gray-300 text-sm mb-8">
+            Buy Coinz to generate ads. Balance and history stay behind sign-in.
+          </p>
+          <div className="space-y-4 mb-8">
+            {packs.map((pkg) => (
+              <div key={pkg.id} className="glass rounded-lg p-4 flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-white font-bold">{pkg.label}</h2>
+                  <p className="text-gold text-sm">${pkg.price} · {pkg.amount} Coinz</p>
+                </div>
+                <Link
+                  href={`/signup?redirect=/coin-wallet&intent=coinz&pack=${encodeURIComponent(pkg.id)}`}
+                  className="bg-gold text-black font-bold py-2 px-5 rounded-full text-xs uppercase"
+                >
+                  Buy
+                </Link>
+              </div>
+            ))}
+          </div>
+          <Link href="/login?redirect=/coin-wallet" className="text-gold underline text-sm">
+            Sign in to manage your DMF Coinz
+          </Link>
+        </div>
       </div>
     )
   }

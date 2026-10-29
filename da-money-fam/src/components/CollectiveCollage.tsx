@@ -2,10 +2,11 @@
 
 import Image from 'next/image'
 import { motion, useInView } from 'framer-motion'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ArtistGallery from './ArtistGallery'
 import { scrollRevealInView } from '@/lib/motion'
 import { collectiveImages } from '@/data/collective'
+import { useIsMobileViewport, usePrefersReducedMotion } from '@/hooks/useMotionPolicy'
 
 const FLOAT_LAYOUT = [
   { top: '4%', left: '6%', rotate: -6, size: 'w-36 md:w-48', delay: 0 },
@@ -30,11 +31,13 @@ function FloatingShot({
   layout,
   index,
   onOpen,
+  animateFloat,
 }: {
   image: (typeof collectiveImages)[number]
   layout: (typeof FLOAT_LAYOUT)[number]
   index: number
   onOpen: () => void
+  animateFloat: boolean
 }) {
   return (
     <motion.button
@@ -44,10 +47,14 @@ function FloatingShot({
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.55, delay: layout.delay }}
-      animate={{
-        y: [0, index % 2 === 0 ? -10 : 10, 0],
-        rotate: [layout.rotate, layout.rotate + 1.5, layout.rotate],
-      }}
+      animate={
+        animateFloat
+          ? {
+              y: [0, index % 2 === 0 ? -10 : 10, 0],
+              rotate: [layout.rotate, layout.rotate + 1.5, layout.rotate],
+            }
+          : { y: 0, rotate: layout.rotate }
+      }
       whileHover={{ scale: 1.08, zIndex: 20, rotate: 0 }}
       style={{ top: layout.top, left: layout.left }}
       className={`absolute ${layout.size} aspect-[3/4] z-10 cursor-pointer group text-left`}
@@ -58,7 +65,7 @@ function FloatingShot({
           src={image.src}
           alt={image.alt}
           fill
-          sizes="(max-width: 768px) 40vw, 220px"
+          sizes="(max-width: 768px) 50vw, 220px"
           className="object-cover transition-transform duration-700 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
@@ -67,11 +74,51 @@ function FloatingShot({
   )
 }
 
+function MosaicGrid({ onOpen }: { onOpen: () => void }) {
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      {collectiveImages.map((image, index) => (
+        <motion.button
+          key={image.id}
+          type="button"
+          onClick={onOpen}
+          initial={{ opacity: 0, scale: 0.92 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.4, delay: Math.min(index * 0.04, 0.4) }}
+          className={`relative overflow-hidden rounded-xl border border-white/10 aspect-[3/4] ${
+            index % 5 === 0 ? 'col-span-2 aspect-[16/10]' : ''
+          }`}
+        >
+          <Image
+            src={image.src}
+            alt={image.alt}
+            fill
+            loading="lazy"
+            sizes="(max-width: 768px) 50vw, 300px"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+        </motion.button>
+      ))}
+    </div>
+  )
+}
+
 export default function CollectiveCollage() {
   const [galleryOpen, setGalleryOpen] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
   const headerRef = useRef(null)
   const isInView = useInView(headerRef, scrollRevealInView)
+  const sectionInView = useInView(sectionRef, { amount: 0.15 })
+  const isMobile = useIsMobileViewport()
+  const reducedMotion = usePrefersReducedMotion()
+  const [hydrated, setHydrated] = useState(false)
+  const animateFloat = sectionInView && !reducedMotion && !isMobile
+
+  useEffect(() => {
+    setHydrated(true)
+  }, [])
 
   return (
     <section id="collective" ref={sectionRef} className="relative max-w-7xl mx-auto">
@@ -93,46 +140,25 @@ export default function CollectiveCollage() {
         </p>
       </motion.div>
 
-      {/* Desktop / tablet floating collage */}
-      <div className="relative hidden md:block h-[720px] lg:h-[820px]">
-        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_40%,rgba(212,175,55,0.08),transparent_65%)]" />
-        {collectiveImages.map((image, index) => (
-          <FloatingShot
-            key={image.id}
-            image={image}
-            layout={FLOAT_LAYOUT[index % FLOAT_LAYOUT.length]}
-            index={index}
-            onOpen={() => setGalleryOpen(true)}
-          />
-        ))}
-      </div>
-
-      {/* Mobile mosaic */}
-      <div className="md:hidden grid grid-cols-2 gap-3">
-        {collectiveImages.map((image, index) => (
-          <motion.button
-            key={image.id}
-            type="button"
-            onClick={() => setGalleryOpen(true)}
-            initial={{ opacity: 0, scale: 0.92 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, delay: Math.min(index * 0.04, 0.4) }}
-            className={`relative overflow-hidden rounded-xl border border-white/10 aspect-[3/4] ${
-              index % 5 === 0 ? 'col-span-2 aspect-[16/10]' : ''
-            }`}
-          >
-            <Image
-              src={image.src}
-              alt={image.alt}
-              fill
-              sizes="(max-width: 768px) 50vw, 300px"
-              className="object-cover"
+      {!hydrated ? (
+        <div className="h-[520px] md:h-[720px] lg:h-[820px]" aria-hidden />
+      ) : isMobile ? (
+        <MosaicGrid onOpen={() => setGalleryOpen(true)} />
+      ) : (
+        <div className="relative h-[720px] lg:h-[820px]">
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_40%,rgba(212,175,55,0.08),transparent_65%)]" />
+          {collectiveImages.map((image, index) => (
+            <FloatingShot
+              key={image.id}
+              image={image}
+              layout={FLOAT_LAYOUT[index % FLOAT_LAYOUT.length]}
+              index={index}
+              onOpen={() => setGalleryOpen(true)}
+              animateFloat={animateFloat}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-          </motion.button>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       <div className="text-center mt-8 md:mt-4 relative z-20">
         <motion.button

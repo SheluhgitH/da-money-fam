@@ -18,6 +18,8 @@ import { COIN_PACKAGES, packAdCopy, type CoinPackage } from '@/lib/coin-packages
 import { packsFromSettings } from '@/lib/site-settings'
 import { GTA_MARKETING_SAMPLES } from '@/lib/gta-marketing-samples'
 import { trackCoinzCheckout } from '@/lib/analytics'
+import { SEEDANCE_MODELS } from '@/lib/seedance-models'
+import { IMAGE_MODELS } from '@/lib/image-models'
 
 export default function AdStudioShell({
   initialBrief = '',
@@ -359,7 +361,11 @@ export default function AdStudioShell({
 
       {!studio.pricing?.isAuthenticated && studioTab === 'video' ? (
         <div className="flex-1 flex flex-col items-center justify-center gap-4 p-8 text-center">
-          <p className="text-white/60 text-sm">Sign in to generate ads with Coinz.</p>
+          <h1 className="font-serif text-3xl text-white">Ad Studio</h1>
+          <p className="text-gray-300 text-sm">
+            1 video from {SEEDANCE_MODELS.lite.baseCoins} Coinz · 1 image from {IMAGE_MODELS.draft.baseCoins} Coinz
+          </p>
+          <p className="text-white/60 text-sm">Sign in to generate ads with Coinz. Balance and generation stay behind sign-in.</p>
           <Link
             href="/login?redirect=/ad-studio"
             className="bg-gold text-black px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest"

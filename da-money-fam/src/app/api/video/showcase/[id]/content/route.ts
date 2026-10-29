@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getAdStudioGenerationById, updateAdStudioGeneration } from '@/lib/ad-studio-jobs'
 import { extractOpenRouterJobId } from '@/lib/seedance-models'
-import { fetchOpenRouterVideoBuffer, serveBufferedVideo } from '@/lib/video-content-proxy'
 import {
   ensureDurableVideoWithPoster,
   isDurableVideoUrl,
@@ -11,7 +10,7 @@ export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
 export async function GET(
-  req: Request,
+  _req: Request,
   { params }: { params: { id: string } }
 ) {
   const { id } = params
@@ -60,20 +59,13 @@ export async function GET(
         return NextResponse.redirect(persisted.videoUrl, 302)
       }
     } catch (persistErr) {
-      console.error('Showcase persist failed, falling back to proxy:', persistErr)
+      console.warn('Showcase persist failed:', persistErr)
     }
 
-    const result = await fetchOpenRouterVideoBuffer(jobId)
-    if ('error' in result) {
-      return NextResponse.json({ error: result.error }, { status: result.status })
-    }
-
-    return serveBufferedVideo(result.buffer, {
-      request: req,
-      contentType: result.contentType,
-      cacheControl: 'public, max-age=3600',
-      filename: `dmf-showcase-${id}.mp4`,
-    })
+    return NextResponse.json(
+      { error: 'Video unavailable' },
+      { status: 404, headers: { 'Cache-Control': 'public, max-age=300' } }
+    )
   } catch (error) {
     console.error('Showcase content proxy error:', error)
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
