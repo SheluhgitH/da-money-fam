@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { navigateHomepageSection } from '@/lib/homepage-tabs'
+import { shopLink } from '@/lib/links.mjs'
 import { openAssistant } from '@/lib/assistant-visibility'
 import { useAuth } from '@/contexts/AuthProvider'
 import { useSiteSettings } from '@/contexts/SiteSettingsProvider'
@@ -175,6 +176,16 @@ export default function Navigation() {
                   >
                     {link.name}
                   </Link>
+                ) : 'section' in link && link.name === 'Shop' ? (
+                  <a
+                    key={link.name}
+                    href={shopLink('nav_shop')}
+                    target="_blank"
+                    rel="noopener"
+                    className="text-sm uppercase tracking-widest text-gray-300 hover:text-gold transition-colors duration-300"
+                  >
+                    Shop
+                  </a>
                 ) : 'section' in link ? (
                   <Link
                     key={link.name}
@@ -252,6 +263,8 @@ export default function Navigation() {
 
         <button
           className="md:hidden text-white"
+          aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={isMenuOpen}
           onClick={() => setIsMenuOpen(!isMenuOpen)}
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -280,6 +293,17 @@ export default function Navigation() {
                   >
                     {link.name}
                   </Link>
+                ) : 'section' in link && link.name === 'Shop' ? (
+                  <a
+                    key={link.name}
+                    href={shopLink('mobile_nav_shop')}
+                    target="_blank"
+                    rel="noopener"
+                    className="text-lg uppercase tracking-widest text-gray-300 hover:text-gold"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Shop
+                  </a>
                 ) : 'section' in link ? (
                   <Link
                     key={link.name}

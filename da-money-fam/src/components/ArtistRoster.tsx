@@ -1,6 +1,7 @@
 'use client'
 
 import { motion, useInView } from 'framer-motion'
+import Image from 'next/image'
 import { useRef, useState } from 'react'
 import ArtistGallery from './ArtistGallery'
 import { scrollRevealInView } from '@/lib/motion'
@@ -102,15 +103,17 @@ export default function ArtistRoster() {
                 {isCeo && <div className="ceo-card-shimmer z-[3]" />}
                 <div className="absolute inset-0 bg-gradient-to-t from-matte-black via-transparent to-transparent z-[1]" />
                 <motion.div
-                  className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center"
+                  className="relative w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center"
                   whileHover={{ scale: isCeo ? 1.06 : 1.05 }}
                   transition={{ duration: 0.3 }}
                 >
                   {artist.mainImage ? (
-                    <img
+                    <Image
                       src={artist.mainImage}
                       alt={artist.name}
-                      className={`w-full h-full object-cover ${isCeo ? 'object-center' : 'object-top'}`}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className={`object-cover ${isCeo ? 'object-center' : 'object-top'}`}
                     />
                   ) : (
                     <svg className="w-24 h-24 text-gray-600" fill="currentColor" viewBox="0 0 24 24">

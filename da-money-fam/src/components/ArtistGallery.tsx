@@ -1,6 +1,7 @@
 'use client'
 
 import { motion, AnimatePresence } from 'framer-motion'
+import Image from 'next/image'
 import { useState, useEffect, useCallback } from 'react'
 
 interface ArtistGalleryProps {
@@ -133,10 +134,12 @@ export default function ArtistGallery({ isOpen, onClose, images, artistName }: A
                   transition={{ duration: 0.3 }}
                   className="relative aspect-square overflow-hidden rounded-2xl border border-gold/30 shadow-2xl shadow-gold/10 md:aspect-video"
                 >
-                  <img
+                  <Image
                     src={images[currentIndex].src}
                     alt={images[currentIndex].alt}
-                    className="h-full w-full bg-black/50 object-contain"
+                    fill
+                    sizes="(max-width: 768px) 90vw, 896px"
+                    className="bg-black/50 object-contain"
                   />
                 </motion.div>
               </AnimatePresence>
@@ -167,7 +170,7 @@ export default function ArtistGallery({ isOpen, onClose, images, artistName }: A
                         }`}
                         aria-label={`View ${image.alt}`}
                       >
-                        <img src={image.src} alt={image.alt} className="h-full w-full object-cover" />
+                        <Image src={image.src} alt={image.alt} fill sizes="80px" className="object-cover" />
                       </button>
                     ))}
                   </div>

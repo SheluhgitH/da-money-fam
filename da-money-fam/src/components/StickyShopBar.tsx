@@ -5,6 +5,7 @@ import { useEffect, useState, useRef } from 'react'
 import { navigateHomepageSection, HOMEPAGE_NAV_EVENT, type HomepageTabId } from '@/lib/homepage-tabs'
 import { useMiniCart } from '@/contexts/MiniCartContext'
 import Link from 'next/link'
+import { shopLink } from '@/lib/links.mjs'
 
 function ctaForTab(tab: HomepageTabId | null): {
   label: string
@@ -23,7 +24,7 @@ function ctaForTab(tab: HomepageTabId | null): {
     case 'artists':
       return { label: 'Shop The Drop', action: 'section', target: 'store' }
     default:
-      return { label: 'Shop The Drop', action: 'section', target: 'store' }
+      return { label: 'Shop The Drop', action: 'link', target: shopLink('sticky_shop_the_drop') }
   }
 }
 

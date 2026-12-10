@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   return {
     title: `${post.title} | DMF Blog`,
     description: post.excerpt,
+    alternates: { canonical: `/blog/${post.slug}` },
   }
 }
 
@@ -36,8 +37,17 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
   const paragraphs = post.content.split(/\n\n+/).filter(Boolean)
   const readingTime = getReadingTimeMinutes(post.content)
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    datePublished: post.published_at,
+    description: post.excerpt,
+  }
+
   return (
     <main className="min-h-screen bg-matte-black">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Navigation />
 
       <article className="pt-24 pb-16">

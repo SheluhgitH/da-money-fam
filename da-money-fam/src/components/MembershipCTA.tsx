@@ -17,7 +17,7 @@ export default function MembershipCTA() {
   const startCheckout = async () => {
     trackFanClubCta('membership_cta')
     if (!user) {
-      window.location.href = '/login?redirect=/account'
+      window.location.href = '/signup?redirect=/fan-club&intent=subscribe'
       return
     }
     setLoading(true)

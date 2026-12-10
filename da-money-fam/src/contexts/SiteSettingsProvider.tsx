@@ -1,6 +1,7 @@
 'use client'
 
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react'
+import React, { createContext, useCallback, useContext, useMemo, useState, ReactNode, useEffect } from 'react'
+import { usePrefersReducedMotion } from '@/hooks/useMotionPolicy'
 
 interface SiteSettingsContextType {
   showAnimations: boolean
@@ -11,6 +12,7 @@ const SiteSettingsContext = createContext<SiteSettingsContextType | undefined>(u
 
 export const SiteSettingsProvider = ({ children }: { children: ReactNode }) => {
   const [showAnimations, setShowAnimations] = useState(true)
+  const prefersReducedMotion = usePrefersReducedMotion()
 
   // Load settings from localStorage on mount
   useEffect(() => {
@@ -36,12 +38,18 @@ export const SiteSettingsProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [showAnimations])
 
-  const toggleAnimations = () => {
+  const toggleAnimations = useCallback(() => {
     setShowAnimations((prev) => !prev)
-  }
+  }, [])
+
+  const effectiveShowAnimations = showAnimations && !prefersReducedMotion
+  const value = useMemo(
+    () => ({ showAnimations: effectiveShowAnimations, toggleAnimations }),
+    [effectiveShowAnimations, toggleAnimations]
+  )
 
   return (
-    <SiteSettingsContext.Provider value={{ showAnimations, toggleAnimations }}>
+    <SiteSettingsContext.Provider value={value}>
       {children}
     </SiteSettingsContext.Provider>
   )

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client'
 import { getAuthCallbackUrl } from '@/lib/site-url'
+import { resumeAuthIntent } from '@/lib/post-auth-intent'
 
 export default function LoginForm() {
   const [email, setEmail] = useState('')
@@ -40,8 +41,11 @@ export default function LoginForm() {
       return
     }
 
-    router.push(redirect)
-    router.refresh()
+    const resumed = await resumeAuthIntent(searchParams)
+    if (!resumed) {
+      router.push(redirect)
+      router.refresh()
+    }
   }
 
   const handleOAuth = async (provider: 'google') => {

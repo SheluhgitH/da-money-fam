@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getSongById } from '@/lib/store'
 import HomePage from '@/components/HomePage'
+import { SOCIAL_SAME_AS } from '@/lib/socials'
 
 export const revalidate = 60
 
@@ -44,5 +45,17 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 }
 
 export default function Page() {
-  return <HomePage />
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'MusicGroup',
+    name: 'Da Money Fam',
+    url: 'https://damoneyfam.com',
+    sameAs: SOCIAL_SAME_AS,
+  }
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <HomePage />
+    </>
+  )
 }

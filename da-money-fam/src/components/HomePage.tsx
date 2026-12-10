@@ -7,7 +7,7 @@ import HeroSection from '@/components/HeroSection'
 import Navigation from '@/components/Navigation'
 import MusicPlayer from '@/components/MusicPlayer'
 import Footer from '@/components/Footer'
-import FloatingShapes from '@/components/FloatingShapes'
+import LazyFloatingShapes from '@/components/LazyFloatingShapes'
 import SongStore from '@/components/store/SongStore'
 import StoreValueStrip from '@/components/store/StoreValueStrip'
 import AboutFamSection from '@/components/AboutFamSection'
@@ -206,6 +206,23 @@ export default function HomePage() {
   const [sections, setSections] = useState(asHomepageSections(null))
   const [activeTab, setActiveTab] = useState<HomepageTabId>(DEFAULT_HOMEPAGE_TAB)
   const [livePopupOpen, setLivePopupOpen] = useState(false)
+  const [showBelowFold, setShowBelowFold] = useState(false)
+
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 768px)').matches
+    if (!mobile) {
+      setShowBelowFold(true)
+      return
+    }
+    const mark = () => setShowBelowFold(true)
+    const idle = window.requestIdleCallback
+    if (typeof idle === 'function') {
+      const id = idle(mark, { timeout: 1500 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const t = window.setTimeout(mark, 1500)
+    return () => window.clearTimeout(t)
+  }, [])
   const contentRef = useRef<HTMLDivElement>(null)
   const pendingScrollRef = useRef<string | null>(null)
   const initialUrlHandled = useRef(false)
@@ -388,7 +405,7 @@ export default function HomePage() {
     <LiveNowPopup onOpenChange={setLivePopupOpen} />
     <main className="min-h-screen bg-matte-black pb-[calc(10rem+var(--dmf-safe-bottom))] md:pb-12">
       <Navigation />
-      <FloatingShapes />
+      <LazyFloatingShapes />
 
       <section className="relative">
         <HeroSection />
@@ -415,9 +432,11 @@ export default function HomePage() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
           >
-            {tabSections.map((id) => (
-              <div key={id}>{renderSection(id)}</div>
-            ))}
+            {showBelowFold
+              ? tabSections.map((id) => (
+                  <div key={id}>{renderSection(id)}</div>
+                ))
+              : null}
           </motion.div>
         </AnimatePresence>
       </div>

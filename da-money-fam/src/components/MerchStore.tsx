@@ -2,7 +2,10 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import { motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import { shopLink } from '@/lib/links.mjs'
+import { usePrefersReducedMotion } from '@/hooks/useMotionPolicy'
+import { infiniteTransition } from '@/lib/motion'
 import { useState, useRef, useEffect } from 'react'
 import { MERCH_CATALOG, MERCH_SIZES, isMerchInPresale, type MerchSize } from '@/lib/merch'
 import { scrollRevealViewport } from '@/lib/motion'
@@ -67,6 +70,7 @@ function useMerchCheckout() {
     setCheckingOutId(productId)
     setCheckoutError('')
     try {
+      // TODO(owner decision): 1-of-1 merch stays on Stripe for now; switch to Shopify product URLs only if these items move to Shopify.
       const res = await fetch('/api/checkout/merch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -121,11 +125,13 @@ const FloatingProduct = ({
   onBuy,
   onQuickAdd,
   checkingOut,
+  animateFloat,
 }: {
   product: Product
   onBuy: (id: number, size: MerchSize) => void
   onQuickAdd?: (id: number, size: MerchSize) => void
   checkingOut: boolean
+  animateFloat: boolean
 }) => {
   const ref = useRef<HTMLDivElement>(null)
   const [isHovered, setIsHovered] = useState(false)
@@ -175,13 +181,17 @@ const FloatingProduct = ({
         transformStyle: 'preserve-3d',
       }}
       initial={{ y: 0 }}
-      animate={{
-        y: [0, -12, 0],
-        rotate: [product.rotate, product.rotate + 1.5, product.rotate],
-      }}
+      animate={
+        animateFloat
+          ? {
+              y: [0, -12, 0],
+              rotate: [product.rotate, product.rotate + 1.5, product.rotate],
+            }
+          : { y: 0, rotate: product.rotate }
+      }
       transition={{
-        y: { duration: 5, repeat: Infinity, ease: 'easeInOut' },
-        rotate: { duration: 6, repeat: Infinity, ease: 'easeInOut' },
+        y: infiniteTransition(animateFloat, { duration: 5, ease: 'easeInOut' }),
+        rotate: infiniteTransition(animateFloat, { duration: 6, ease: 'easeInOut' }),
       }}
       className="absolute z-10 cursor-pointer group"
     >
@@ -298,6 +308,10 @@ export default function MerchStore() {
   const { checkingOutId, checkoutError, startCheckout } = useMerchCheckout()
   const { addItem } = useMiniCart()
   const [showSuccess, setShowSuccess] = useState(false)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const stageInView = useInView(stageRef, { amount: 0.15 })
+  const reducedMotion = usePrefersReducedMotion()
+  const animateFloat = stageInView && !reducedMotion
   const tShirtPrice = MERCH_CATALOG['1'].price
   const sweaterPrice = MERCH_CATALOG['2'].price
 
@@ -342,6 +356,11 @@ export default function MerchStore() {
 
   return (
     <section id="merch" className="relative min-h-0 md:min-h-[100dvh] lg:h-[120vh] w-full bg-matte-black py-12 md:py-24 pb-20 md:pb-32">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 mb-6">
+        <a href={shopLink('shop_tab_browse')} target="_blank" rel="noopener" className="inline-block text-xs uppercase tracking-widest text-gold underline">
+          Shop the full collection
+        </a>
+      </div>
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(212,175,55,0.05),transparent_70%)]" />
         <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]" />
@@ -416,7 +435,7 @@ export default function MerchStore() {
           )}
         </div>
 
-        <div className="absolute inset-0 mt-32 md:block hidden">
+        <div ref={stageRef} className="absolute inset-0 mt-32 md:block hidden">
           {products.map((product) => (
             <FloatingProduct
               key={product.id}
@@ -424,6 +443,7 @@ export default function MerchStore() {
               onBuy={startCheckout}
               onQuickAdd={quickAdd}
               checkingOut={checkingOutId === product.id}
+              animateFloat={animateFloat}
             />
           ))}
         </div>

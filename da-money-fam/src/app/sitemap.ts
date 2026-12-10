@@ -12,8 +12,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/ad-studio`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
     { url: `${siteUrl}/wallpapers`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.5 },
     { url: `${siteUrl}/coin-wallet`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.4 },
-    { url: `${siteUrl}/login`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.3 },
-    { url: `${siteUrl}/signup`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.3 },
+    { url: `${siteUrl}/fan-club`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${siteUrl}/privacy`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${siteUrl}/terms`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${siteUrl}/refunds`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
   ]
 
   let blogRoutes: MetadataRoute.Sitemap = []
@@ -36,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((s) => s.for_sale || s.id)
       .slice(0, 100)
       .map((song) => ({
-        url: `${siteUrl}/?song=${encodeURIComponent(song.id)}#store`,
+        url: `${siteUrl}/?song=${encodeURIComponent(song.id)}`,
         lastModified: song.created_at ? new Date(song.created_at) : new Date(),
         changeFrequency: 'weekly' as const,
         priority: 0.7,
