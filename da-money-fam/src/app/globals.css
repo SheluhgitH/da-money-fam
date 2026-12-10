@@ -445,3 +445,247 @@ section[id],
   transition: transform 0.15s linear;
   will-change: transform;
 }
+
+@keyframes rack-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.rack-marquee-track {
+  height: 100%;
+  animation: rack-marquee 32s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rack-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes rack-sway {
+  0%,
+  100% {
+    transform: perspective(1200px) translateZ(var(--rack-z, 0px))
+      rotateY(var(--rack-yaw, 0deg))
+      rotate(calc(var(--rack-rest, 0deg) - 1.35deg)) scale(var(--rack-scale, 1));
+  }
+  50% {
+    transform: perspective(1200px) translateZ(var(--rack-z, 0px))
+      rotateY(var(--rack-yaw, 0deg))
+      rotate(calc(var(--rack-rest, 0deg) + 1.35deg)) scale(var(--rack-scale, 1));
+  }
+}
+
+@keyframes rack-label-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rack-piece {
+  transform: translateX(var(--rack-part, 0px));
+  transition: transform 0.72s cubic-bezier(0.22, 1.4, 0.36, 1);
+  overflow: visible;
+}
+
+.rack-swing {
+  transform: perspective(1200px) translateZ(var(--rack-z, 0px))
+    rotateY(var(--rack-yaw, 0deg))
+    rotate(calc(var(--rack-rest, 0deg) + var(--rack-swing, 0deg))) scale(var(--rack-scale, 1));
+  opacity: var(--rack-opacity, 1);
+  filter: blur(var(--rack-blur, 0));
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  will-change: transform, opacity, filter;
+}
+
+.rack-scene-spot {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 36%, rgba(255, 255, 255, 0.72) 0%, transparent 68%),
+    radial-gradient(ellipse 120% 80% at 50% 0%, rgba(212, 196, 168, 0.22) 0%, transparent 55%);
+}
+
+.rack-scene-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42%;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.035) 42%,
+    rgba(0, 0, 0, 0.07) 100%
+  );
+}
+
+.rack-swing::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 78%;
+  height: 18%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.1) 0%, transparent 72%);
+  transform: translateZ(-8px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+}
+
+.rack-swing.is-center::after {
+  opacity: 1;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.16) 0%, transparent 72%);
+}
+
+.rack-swing.is-idle {
+  animation: rack-sway var(--rack-sway-dur, 3.6s) ease-in-out infinite;
+  animation-delay: var(--rack-sway-delay, 0s);
+}
+
+.rack-slab {
+  transform-style: preserve-3d;
+}
+
+.rack-front-rig {
+  position: relative;
+  z-index: 1;
+}
+
+.rack-swing.has-side-hanger .rack-hanger {
+  opacity: var(--rack-hanger-mix, 1);
+}
+
+.rack-slab-front-stack {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  width: 100%;
+  transform: translateZ(2px);
+}
+
+.rack-slab-front,
+.rack-slab-side {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: top center;
+  background: transparent;
+  pointer-events: none;
+  user-select: none;
+}
+
+.rack-slab-front {
+  position: relative;
+  z-index: 1;
+  transform: translateZ(2px);
+}
+
+.rack-slab-side {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 4;
+  width: 100%;
+  opacity: 0;
+  transform: translateZ(-2px);
+}
+
+/* Shared canvases, drawn at their real aspect — fill was stretching shirts into the taller slot. */
+.rack-swing.is-plates .rack-slab-front,
+.rack-swing.is-plates .rack-slab-side {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  object-position: center top;
+  filter: none;
+}
+
+.rack-swing.is-plates {
+  filter: none;
+}
+
+/* No filter shadow on plate PNGs — drop-shadow outlines white cutout fringe as a box. */
+.rack-swing.is-plates .rack-slab-front {
+  filter: none;
+}
+
+.rack-swing:not(.is-plates).is-center .rack-slab-front {
+  filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.18));
+}
+
+.rack-label {
+  animation: rack-label-in 0.55s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+.rack-focus-card {
+  animation: rack-label-in 0.62s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+.rack-flip {
+  transform: rotateY(var(--rack-flip, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.48s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+.rack-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.rack-focus-img {
+  filter: drop-shadow(0 24px 28px rgba(0, 0, 0, 0.22));
+}
+
+.rack-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 96px;
+  z-index: 22;
+  pointer-events: none;
+}
+
+.rack-fade-left {
+  left: 0;
+  width: 56px;
+  background: linear-gradient(90deg, rgba(244, 241, 234, 0.55), rgba(244, 241, 234, 0));
+}
+
+.rack-fade-right {
+  right: 0;
+  width: 56px;
+  background: linear-gradient(270deg, rgba(244, 241, 234, 0.55), rgba(244, 241, 234, 0));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rack-swing.is-idle,
+  .rack-label,
+  .rack-focus-card {
+    animation: none;
+  }
+
+  .rack-piece,
+  .rack-flip {
+    transition: none;
+  }
+}
+
+/* Soft settle on glide; drag stays 1:1. */
+.rack-scroller:not(.is-dragging) .rack-swing {
+  transition: transform 0.42s cubic-bezier(0.22, 1.2, 0.36, 1), opacity 0.32s ease-out;
+}
